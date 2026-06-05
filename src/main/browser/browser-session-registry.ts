@@ -490,7 +490,14 @@ class BrowserSessionRegistry {
     // Why: clipboard-read and clipboard-sanitized-write are required for agent-browser's
     // clipboard commands to work. Without these, navigator.clipboard.writeText/readText
     // throws NotAllowedError even when invoked via CDP with userGesture:true.
-    const autoGranted = new Set(['fullscreen', 'clipboard-read', 'clipboard-sanitized-write'])
+    // clipboard-write is also required so that site "Copy" buttons (e.g. GitHub,
+    // Stack Overflow) using the Clipboard API work inside the browser guest.
+    const autoGranted = new Set([
+      'fullscreen',
+      'clipboard-read',
+      'clipboard-sanitized-write',
+      'clipboard-write'
+    ])
     sess.setPermissionRequestHandler((webContents, permission, callback, details) => {
       // Why: `media` (camera/mic) must defer to macOS TCC instead of being
       // denied outright. Denying at the session layer would make pages inside
